@@ -1,0 +1,303 @@
+# Vault Controller - Git Ignore File
+
+# =============================================================================
+# Vault Data and Secrets
+# =============================================================================
+
+# Vault initialization and keys (CRITICAL - never commit these!)
+vault/init.json
+vault/keys.txt
+vault/keys_base64.txt
+vault/root_token.txt
+
+# Vault data directory (contains encrypted secrets)
+vault/data/
+
+# Vault logs (may contain sensitive information)
+vault/logs/
+
+# Vault audit logs
+vault/audit.log
+
+# Vault configuration with sensitive data
+vault/config/*.crt
+vault/config/*.key
+vault/config/*.pem
+
+# =============================================================================
+# LDAP Data and Configuration
+# =============================================================================
+
+# LDAP data directory
+ldap/data/
+
+# LDAP configuration
+ldap/config/
+
+# LDAP SSL certificates
+ldap/ssl/
+
+# =============================================================================
+# Docker and Container Data
+# =============================================================================
+
+# Docker volumes
+docker-volumes/
+volumes/
+
+# Docker compose override files with sensitive data
+docker-compose.override.yml
+docker-compose.prod.yml
+
+# =============================================================================
+# Environment and Configuration Files
+# =============================================================================
+
+# Environment files with secrets
+.env
+.env.local
+.env.production
+.env.staging
+.env.development
+
+# Configuration files with sensitive data
+config.local.yml
+config.prod.yml
+secrets.yml
+credentials.yml
+
+# =============================================================================
+# Monitoring and Logs
+# =============================================================================
+
+# Prometheus data
+monitoring/prometheus_data/
+prometheus_data/
+
+# Grafana data
+grafana_data/
+
+# Log files
+*.log
+logs/
+
+# =============================================================================
+# Temporary and Build Files
+# =============================================================================
+
+# Temporary files
+*.tmp
+*.temp
+temp-*
+tmp/
+
+# Build artifacts
+build/
+dist/
+target/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# =============================================================================
+# Backup and Recovery Files
+# =============================================================================
+
+# Backup files
+*.backup
+*.bak
+backup/
+backups/
+
+# Snapshot files
+*.snap
+snapshots/
+
+# =============================================================================
+# Testing and Development
+# =============================================================================
+
+# Test data
+test-data/
+test_secrets/
+test_keys/
+
+# Coverage reports
+coverage/
+*.coverage
+
+# Test results
+test-results/
+junit.xml
+
+# =============================================================================
+# Documentation and Notes
+# =============================================================================
+
+# Personal notes
+notes.md
+TODO.md
+NOTES.md
+
+# Temporary documentation
+docs/temp/
+docs/draft/
+
+# =============================================================================
+# Scripts and Automation
+# =============================================================================
+
+# Script output files
+*.output
+*.result
+
+# Temporary script files
+temp-*.sh
+temp-*.py
+temp-*.js
+
+# =============================================================================
+# Security and Compliance
+# =============================================================================
+
+# Security scan results
+security-scan/
+vulnerability-report/
+
+# Compliance reports
+compliance/
+audit-reports/
+
+# =============================================================================
+# Cloud and Infrastructure
+# =============================================================================
+
+# Terraform files with sensitive data
+*.tfstate
+*.tfstate.*
+.terraform/
+terraform.tfvars
+
+# Kubernetes secrets
+k8s-secrets/
+kubernetes-secrets/
+
+# Cloud provider credentials
+aws-credentials/
+gcp-credentials/
+azure-credentials/
+
+# =============================================================================
+# Application Specific
+# =============================================================================
+
+# Application secrets
+app-secrets/
+application-secrets/
+
+# Database dumps
+*.sql
+*.dump
+
+# Certificate authorities
+ca/
+certificates/
+certs/
+
+# =============================================================================
+# Development Tools
+# =============================================================================
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+
+# =============================================================================
+# Git and Version Control
+# =============================================================================
+
+# Git hooks (if custom)
+.git/hooks/
+
+# Git submodules
+.git/modules/
+
+# =============================================================================
+# Network and Connectivity
+# =============================================================================
+
+# Network configuration with sensitive data
+network-config/
+vpn-config/
+
+# =============================================================================
+# Monitoring and Alerting
+# =============================================================================
+
+# Alert configuration with sensitive data
+alerts/
+alerting/
+
+# Monitoring configuration with secrets
+monitoring-config/
+
+# =============================================================================
+# Documentation and Reports
+# =============================================================================
+
+# Reports with sensitive data
+reports/
+*.report
+
+# Documentation with secrets
+docs/secrets/
+docs/credentials/
+
+# =============================================================================
+# Archive and Compressed Files
+# =============================================================================
+
+# Archive files
+*.tar
+*.tar.gz
+*.tar.bz2
+*.zip
+*.rar
+*.7z
+
+# =============================================================================
+# End of File
+# =============================================================================

@@ -1,0 +1,99 @@
+# LDAP Users and Groups for Vault RBAC
+# This file creates the organizational structure and users
+
+# Create organizational units
+dn: ou=users,dc=vault,dc=local
+objectClass: organizationalUnit
+ou: users
+
+dn: ou=groups,dc=vault,dc=local
+objectClass: organizationalUnit
+ou: groups
+
+# Create user groups
+dn: cn=admins,ou=groups,dc=vault,dc=local
+objectClass: groupOfNames
+cn: admins
+member: cn=admin,ou=users,dc=vault,dc=local
+description: Vault Administrators
+
+dn: cn=developers,ou=groups,dc=vault,dc=local
+objectClass: groupOfNames
+cn: developers
+member: cn=developer1,ou=users,dc=vault,dc=local
+description: Development Team
+
+dn: cn=operations,ou=groups,dc=vault,dc=local
+objectClass: groupOfNames
+cn: operations
+member: cn=ops1,ou=users,dc=vault,dc=local
+description: Operations Team
+
+dn: cn=readonly,ou=groups,dc=vault,dc=local
+objectClass: groupOfNames
+cn: readonly
+member: cn=readonly1,ou=users,dc=vault,dc=local
+description: Read-Only Users
+
+# Create users
+dn: cn=admin,ou=users,dc=vault,dc=local
+objectClass: inetOrgPerson
+cn: admin
+sn: Administrator
+uid: admin
+userPassword: admin123
+mail: admin@vault.local
+description: Vault Administrator
+
+dn: cn=developer1,ou=users,dc=vault,dc=local
+objectClass: inetOrgPerson
+cn: developer1
+sn: Developer
+uid: developer1
+userPassword: dev123
+mail: developer1@vault.local
+description: Development User 1
+
+dn: cn=developer2,ou=users,dc=vault,dc=local
+objectClass: inetOrgPerson
+cn: developer2
+sn: Developer
+uid: developer2
+userPassword: dev123
+mail: developer2@vault.local
+description: Development User 2
+
+dn: cn=ops1,ou=users,dc=vault,dc=local
+objectClass: inetOrgPerson
+cn: ops1
+sn: Operations
+uid: ops1
+userPassword: ops123
+mail: ops1@vault.local
+description: Operations User 1
+
+dn: cn=readonly1,ou=users,dc=vault,dc=local
+objectClass: inetOrgPerson
+cn: readonly1
+sn: ReadOnly
+uid: readonly1
+userPassword: readonly123
+mail: readonly1@vault.local
+description: Read-Only User 1
+
+# Add users to groups
+dn: cn=developers,ou=groups,dc=vault,dc=local
+changetype: modify
+add: member
+member: cn=developer1,ou=users,dc=vault,dc=local
+member: cn=developer2,ou=users,dc=vault,dc=local
+
+dn: cn=operations,ou=groups,dc=vault,dc=local
+changetype: modify
+add: member
+member: cn=ops1,ou=users,dc=vault,dc=local
+
+dn: cn=readonly,ou=groups,dc=vault,dc=local
+changetype: modify
+add: member
+member: cn=readonly1,ou=users,dc=vault,dc=local

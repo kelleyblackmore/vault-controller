@@ -27,6 +27,8 @@ This project provides a fully automated HashiCorp Vault server setup with local 
 
 ## Quick Start
 
+### Option 1: Docker (Recommended for most users)
+
 1. **Clone and setup**:
    ```bash
    git clone <repository>
@@ -58,6 +60,109 @@ This project provides a fully automated HashiCorp Vault server setup with local 
    ```bash
    ./scripts/test-auth.sh
    ```
+
+### Option 2: Podman (Rootless containers)
+
+1. **Prerequisites**:
+   ```bash
+   # Install Podman (macOS)
+   brew install podman
+   
+   # Install Podman (Ubuntu/Debian)
+   sudo apt-get update
+   sudo apt-get install -y podman
+   
+   # Install Podman (RHEL/CentOS/Fedora)
+   sudo dnf install -y podman  # or sudo yum install -y podman
+   
+   # Initialize Podman machine (macOS/Windows)
+   podman machine init
+   podman machine start
+   ```
+
+2. **Clone and setup**:
+   ```bash
+   git clone <repository>
+   cd vault-controller
+   ```
+
+3. **Start services with Podman**:
+   ```bash
+   # Use the automated setup script (recommended)
+   ./scripts/setup-podman.sh
+   
+   # Or manually:
+   # Use podman-compose (install if needed)
+   pip install podman-compose
+   
+   # Or use podman-compose directly
+   podman-compose up -d
+   
+   # Alternative: Use podman with docker-compose.yml
+   podman-compose -f docker-compose.yml up -d
+   ```
+
+4. **Initialize Vault**:
+   ```bash
+   ./scripts/init-vault.sh
+   ```
+
+5. **Configure LDAP**:
+   ```bash
+   ./scripts/configure-ldap.sh
+   ```
+
+6. **Setup policies and secrets**:
+   ```bash
+   ./scripts/setup-policies.sh
+   ./scripts/create-secrets.sh
+   ```
+
+7. **Test everything**:
+   ```bash
+   ./scripts/test-auth.sh
+   ```
+
+### Option 3: Podman with Pod (Kubernetes-style)
+
+1. **Create Podman pod**:
+   ```bash
+   # Create a pod for all services
+   podman pod create --name vault-controller-pod -p 8200:8200 -p 8201:8201 -p 8080:8080 -p 3000:3000 -p 9090:9090
+   ```
+
+2. **Run services in the pod**:
+   ```bash
+   # Run Vault
+   podman run -d --pod vault-controller-pod --name vault \
+     -v ./vault:/vault/config \
+     -v ./vault/data:/vault/file \
+     -v ./vault/logs:/vault/logs \
+     hashicorp/vault:latest server
+   
+   # Run LDAP
+   podman run -d --pod vault-controller-pod --name ldap \
+     -v ./ldap/data:/var/lib/ldap \
+     -v ./ldap/config:/etc/ldap/slapd.d \
+     vault-controller-ldap:latest
+   
+   # Run phpLDAPadmin
+   podman run -d --pod vault-controller-pod --name phpldapadmin \
+     -e PHPLDAPADMIN_LDAP_HOSTS=ldap \
+     osixia/phpldapadmin:latest
+   
+   # Run Prometheus
+   podman run -d --pod vault-controller-pod --name prometheus \
+     -v ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml \
+     prom/prometheus:latest
+   
+   # Run Grafana
+   podman run -d --pod vault-controller-pod --name grafana \
+     -e GF_SECURITY_ADMIN_PASSWORD=admin123 \
+     grafana/grafana:latest
+   ```
+
+3. **Follow steps 4-7 from Option 2 above**
 
 ## Access Information
 
@@ -197,20 +302,97 @@ shared/
 # Check Vault status
 curl http://localhost:8200/v1/sys/health
 
-# Check LDAP status
+# Check LDAP status (Docker)
 docker-compose exec ldap ldapsearch -x -H ldap://localhost:389 -b dc=vault,dc=local -D cn=admin,dc=vault,dc=local -w admin123
 
-# Check all services
+# Check LDAP status (Podman)
+podman exec ldap ldapsearch -x -H ldap://localhost:389 -b dc=vault,dc=local -D cn=admin,dc=vault,dc=local -w admin123
+
+# Check all services (Docker)
 docker-compose ps
+
+# Check all services (Podman)
+podman ps
+podman pod ps
+```
+
+### Podman-Specific Issues
+
+#### 1. **Port Conflicts**
+```bash
+# Check if ports are in use
+sudo netstat -tulpn | grep :8200
+sudo ss -tulpn | grep :8200
+
+# Kill processes using ports
+sudo fuser -k 8200/tcp
+```
+
+#### 2. **Permission Issues**
+```bash
+# Fix SELinux contexts (RHEL/CentOS/Fedora)
+sudo semanage fcontext -a -t container_file_t "./vault(/.*)?"
+sudo restorecon -Rv ./vault
+
+# Fix file permissions
+sudo chown -R 1000:1000 ./vault/data
+sudo chmod -R 755 ./vault/data
+```
+
+#### 3. **Podman Machine Issues (macOS/Windows)**
+```bash
+# Restart Podman machine
+podman machine stop
+podman machine start
+
+# Reset Podman machine
+podman machine rm
+podman machine init
+podman machine start
+```
+
+#### 4. **Network Issues**
+```bash
+# Check Podman networks
+podman network ls
+
+# Create custom network if needed
+podman network create vault-network
+
+# Inspect network
+podman network inspect vault-network
+```
+
+#### 5. **Volume Mount Issues**
+```bash
+# Check volume mounts
+podman volume ls
+
+# Create named volumes
+podman volume create vault-data
+podman volume create ldap-data
+
+# Inspect volumes
+podman volume inspect vault-data
 ```
 
 ## Development
 
 ### Adding New Users
 
+#### Docker
 1. Add user to LDAP:
    ```bash
    docker-compose exec ldap ldapadd -x -D cn=admin,dc=vault,dc=local -w admin123 -f new-user.ldif
+   ```
+
+2. Add user to appropriate group in LDAP
+3. User will automatically get correct policies based on group membership
+
+#### Podman
+1. Add user to LDAP:
+   ```bash
+   podman exec ldap ldapadd -x -D cn=admin,dc=vault,dc=local -w admin123 -f new-user.ldif
    ```
 
 2. Add user to appropriate group in LDAP

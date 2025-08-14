@@ -49,6 +49,11 @@ volumes/
 docker-compose.override.yml
 docker-compose.prod.yml
 
+# Podman specific files
+podman-volumes/
+podman-data/
+podman-compose.override.yml
+
 # =============================================================================
 # Environment and Configuration Files
 # =============================================================================
